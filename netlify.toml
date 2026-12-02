@@ -1,0 +1,40 @@
+# netlify.toml — วางไว้ที่ root ของโปรเจกต์ (โฟลเดอร์เดียวกับ index.html)
+
+[build]
+  publish = "."
+  # ไม่มีขั้นตอน build เพราะเป็นไฟล์ static ล้วน
+
+# ---------- Security + Compatibility Headers ----------
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    # อนุญาตให้ iframe ของ Google Apps Script ขอสิทธิ์อุปกรณ์ได้
+    Permissions-Policy = "geolocation=*, camera=*, microphone=*, clipboard-read=*, clipboard-write=*, fullscreen=*"
+    # frame-src ต้องมีทั้ง script.google.com และ *.googleusercontent.com (GAS จะ redirect ไปโดเมนนี้)
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://s.imgz.io data:; frame-src https://script.google.com https://*.googleusercontent.com https://*.google.com; connect-src 'self'; base-uri 'self'; form-action 'self'"
+
+# ---------- Caching ----------
+# หน้า index.html ต้องไม่ค้าง cache เพื่อให้แก้ลิงก์แล้วเห็นผลทันที
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# ไฟล์ static อื่น ๆ (ถ้ามีเพิ่มภายหลัง)
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# ---------- Fallback ----------
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
